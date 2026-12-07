@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d12"><title>Uber Driver Pro</title>
+<style>
+:root{color-scheme:dark;--bg:#090d12;--panel:#121a23;--panel2:#182330;--line:#263443;--muted:#91a0b1;--text:#f4f7fb;--green:#42d392;--red:#ff6677;--amber:#f6bd55;--blue:#6ca9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172433 0,#090d12 48%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{max-width:520px;margin:auto;padding:20px 16px 96px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font-weight:850;font-size:20px;letter-spacing:-.6px}.brand span{color:var(--green)}.sub{font-size:12px;color:var(--muted);margin-top:4px}.pill{font-size:11px;color:var(--green);border:1px solid #28644e;background:#10291f;padding:7px 10px;border-radius:20px}
+h1{font-size:26px;letter-spacing:-.8px;margin:8px 0 4px}.muted{color:var(--muted)}.small{font-size:12px}.hero{background:linear-gradient(135deg,#142c28,#14202a 70%);border:1px solid #285342;border-radius:20px;padding:18px;margin:16px 0}.hero .label{font-size:12px;color:#b1c9bf}.amount{font-size:38px;font-weight:850;letter-spacing:-1.4px;margin:7px 0}.positive{color:var(--green)}.negative{color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.metric{font-size:22px;font-weight:800;margin:8px 0 2px}.metric-label{font-size:12px;color:var(--muted)}.section{font-size:16px;font-weight:750;margin:22px 0 10px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.field{margin:11px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.field input{width:100%;background:#0b1118;color:var(--text);border:1px solid #304153;border-radius:11px;padding:13px;font-size:16px;outline:none}.field input:focus{border-color:var(--green)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:14px 16px;font-weight:800;font-size:14px;background:var(--green);color:#062116;width:100%;margin-top:8px}.btn.secondary{background:#243342;color:var(--text);border:1px solid #34485c}.btn.danger{background:#3a1c24;color:#ff9daa;border:1px solid #69303d}.result{border-radius:14px;padding:14px;margin-top:12px;background:#10251d;border:1px solid #28644e}.result.bad{background:#301820;border-color:#703443}.result.warn{background:#302817;border-color:#71572b}.result strong{font-size:20px}.nav{position:fixed;bottom:0;left:0;right:0;background:#0b1118ee;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}.navin{width:min(520px,100%);display:flex;justify-content:space-around}.nav button{background:none;border:0;color:var(--muted);font-size:10px;padding:5px 8px}.nav button b{display:block;font-size:19px;margin-bottom:3px}.nav button.active{color:var(--green)}.tab{display:none}.tab.active{display:block}.listrow{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.listrow:last-child{border:0}.tag{font-size:11px;padding:5px 8px;border-radius:9px;background:#183326;color:var(--green)}.empty{text-align:center;color:var(--muted);padding:24px 8px}.hint{font-size:11px;color:var(--muted);line-height:1.5}.footer{text-align:center;color:#647487;font-size:10px;margin:22px 0}
+</style></head>
+<body><main class="app">
+<header class="top"><div><div class="brand">UBER DRIVER <span>PRO</span></div><div class="sub">Ton copilote de rentabilité · Carpentras</div></div><div class="pill">● PERSONNEL</div></header>
+<section id="home" class="tab active">
+<h1>Tableau de bord</h1><div class="muted small" id="today"></div>
+<div class="hero"><div class="label">Chiffre d'affaires enregistré aujourd'hui</div><div class="amount" id="todayRevenue">0,00 €</div><div class="small">Bénéfice estimé après carburant : <b id="todayProfit" class="positive">0,00 €</b></div></div>
+<div class="grid">
+<div class="card"><div class="metric" id="todayOrders">0</div><div class="metric-label">Commandes</div></div>
+<div class="card"><div class="metric" id="todayKm">0 km</div><div class="metric-label">Kilomètres totaux</div></div>
+<div class="card"><div class="metric" id="todayHours">0 h</div><div class="metric-label">Temps travaillé</div></div>
+<div class="card"><div class="metric" id="todayHourly">0 €/h</div><div class="metric-label">CA par heure</div></div>
+</div>
+<div class="section">Raccourcis</div><div class="two"><button class="btn" onclick="showTab('analyze')">＋ Analyser une course</button><button class="btn secondary" onclick="showTab('add')">＋ Ajouter une livraison</button></div>
+<div class="section">Dernières livraisons</div><div class="panel" id="recent"></div>
+</section>
+<section id="analyze" class="tab">
+<h1>Analyse une course</h1><p class="muted small">Entre les chiffres affichés par Uber Eats avant d'accepter.</p>
+<div class="panel">
+<div class="field"><label>Montant proposé (€)</label><input id="offer" type="number" inputmode="decimal" placeholder="Ex. 8.50" step=".01"></div>
+<div class="two"><div class="field"><label>Restaurant → client (km)</label><input id="deliveryKm" type="number" inputmode="decimal" placeholder="Ex. 5" step=".1"></div><div class="field"><label>Jusqu'au restaurant (km)</label><input id="pickupKm" type="number" inputmode="decimal" placeholder="Ex. 2" step=".1"></div></div>
+<div class="field"><label>Durée estimée (minutes) — facultatif</label><input id="minutes" type="number" inputmode="numeric" placeholder="Ex. 25"></div>
+<button class="btn" onclick="analyze()">Évaluer la course</button>
+<div id="analysisResult"></div>
+<p class="hint">Ton seuil de 1,50 €/km est appliqué à la distance restaurant-client, conformément à ta règle. La distance d'approche est aussi prise en compte dans le coût carburant estimé.</p>
+</div></section>
+<section id="add" class="tab">
+<h1>Ajouter une livraison</h1><p class="muted small">Enregistre une course terminée pour alimenter tes statistiques.</p>
+<div class="panel">
+<div class="field"><label>Gain de la course (€)</label><input id="earn" type="number" inputmode="decimal" step=".01" placeholder="Ex. 8"></div>
+<div class="two"><div class="field"><label>Km restaurant-client</label><input id="kmDel" type="number" inputmode="decimal" step=".1" placeholder="Ex. 5"></div><div class="field"><label>Km approche / autres</label><input id="kmOther" type="number" inputmode="decimal" step=".1" placeholder="Ex. 2"></div></div>
+<div class="two"><div class="field"><label>Durée (minutes)</label><input id="duration" type="number" inputmode="numeric" placeholder="Ex. 25"></div><div class="field"><label>Date</label><input id="date" type="date"></div></div>
+<button class="btn" onclick="addDelivery()">Enregistrer la livraison</button><div id="addMessage" class="hint"></div>
+</div></section>
+<section id="stats" class="tab">
+<h1>Statistiques</h1><div class="grid">
+<div class="card"><div class="metric" id="allRevenue">0 €</div><div class="metric-label">CA total</div></div>
+<div class="card"><div class="metric" id="allProfit">0 €</div><div class="metric-label">Après carburant*</div></div>
+<div class="card"><div class="metric" id="allKm">0 km</div><div class="metric-label">Kilomètres</div></div>
+<div class="card"><div class="metric" id="allRate">0 €/km</div><div class="metric-label">CA / km total</div></div>
+</div><div class="section">Historique</div><div class="panel" id="history"></div><p class="hint">* Estimation après carburant uniquement. Les cotisations, impôts, entretien, assurance et autres frais ne sont pas encore déduits.</p></section>
+<section id="settings" class="tab">
+<h1>Paramètres</h1><p class="muted small">Ajuste les données de ton véhicule et tes règles.</p>
+<div class="panel">
+<div class="field"><label>Consommation E85 (L/100 km)</label><input id="fuelConsumption" type="number" step=".1" inputmode="decimal"></div>
+<div class="field"><label>Prix E85 (€/L)</label><input id="fuelPrice" type="number" step=".001" inputmode="decimal"></div>
+<div class="field"><label>Seuil minimum restaurant-client (€/km)</label><input id="threshold" type="number" step=".05" inputmode="decimal"></div>
+<button class="btn" onclick="saveSettings()">Enregistrer les paramètres</button>
+</div><div class="panel"><div class="section" style="margin-top:0">Données personnelles</div><p class="hint">Tes livraisons et réglages restent enregistrés dans le stockage local de ce navigateur sur cet appareil. Pense à exporter ou sauvegarder tes données si tu changes de téléphone.</p><button class="btn secondary" onclick="exportData()">Exporter mes données (JSON)</button><button class="btn danger" onclick="clearData()">Effacer toutes mes données</button></div>
+</section>
+<div class="footer">UBER DRIVER PRO · Outil personnel indépendant · Non affilié à Uber</div>
+</main>
+<nav class="nav"><div class="navin">
+<button class="active" data-tab="home" onclick="showTab('home')"><b>⌂</b>Accueil</button><button data-tab="analyze" onclick="showTab('analyze')"><b>◉</b>Analyser</button><button data-tab="add" onclick="showTab('add')"><b>＋</b>Ajouter</button><button data-tab="stats" onclick="showTab('stats')"><b>▥</b>Stats</button><button data-tab="settings" onclick="showTab('settings')"><b>⚙</b>Réglages</button>
+</div></nav>
+<script>
+const KEY='udp_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||{settings:{consumption:11,price:.85,threshold:1.5},deliveries:[]};
+const $=id=>document.getElementById(id), euro=n=>(Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}), num=n=>(Number(n)||0).toLocaleString('fr-FR',{maximumFractionDigits:1});
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function fuelCost(km){return km/100*data.settings.consumption*data.settings.price}
+function showTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='home'||id==='stats')render();}
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function render(){
+ const t=todayKey(), today=data.deliveries.filter(x=>x.date===t), rev=arr=>arr.reduce((s,x)=>s+x.earn,0), km=arr=>arr.reduce((s,x)=>s+x.km,0), mins=arr=>arr.reduce((s,x)=>s+x.minutes,0);
+ const tr=rev(today),tk=km(today),tm=mins(today),profit=tr-fuelCost(tk);
+ $('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+ $('todayRevenue').textContent=euro(tr);$('todayProfit').textContent=euro(profit);$('todayProfit').className=profit>=0?'positive':'negative';
+ $('todayOrders').textContent=today.length;$('todayKm').textContent=num(tk)+' km';$('todayHours').textContent=num(tm/60)+' h';$('todayHourly').textContent=euro(tm?tr/(tm/60):0)+'/h';
+ const sorted=[...data.deliveries].reverse();$('recent').innerHTML=sorted.length?sorted.slice(0,4).map(x=>row(x)).join(''):'<div class="empty">Aucune livraison enregistrée pour le moment.</div>';
+ const total=rev(data.deliveries),totalKm=km(data.deliveries);$('allRevenue').textContent=euro(total);$('allProfit').textContent=euro(total-fuelCost(totalKm));$('allKm').textContent=num(totalKm)+' km';$('allRate').textContent=euro(totalKm?total/totalKm:0)+'/km';
+ $('history').innerHTML=sorted.length?sorted.map(x=>row(x)).join(''):'<div class="empty">Ton historique apparaîtra ici.</div>';
+}
+function row(x){return `<div class="listrow"><div><b>${euro(x.earn)}</b><div class="small muted">${new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR')} · ${num(x.km)} km · ${x.minutes} min</div></div><span class="tag">${euro(x.earn-(fuelCost(x.km)))}</span></div>`}
+function analyze(){
+ const offer=+$('offer').value,del=+$('deliveryKm').value,pick=+$('pickupKm').value||0,mins=+$('minutes').value||0;
+ if(!(offer>0&&del>0)){$('analysisResult').innerHTML='<div class="result bad">Entre un montant et une distance restaurant-client valides.</div>';return}
+ const rate=offer/del,cost=fuelCost(del+pick),after=offer-cost,perHour=mins?offer/(mins/60):0,ok=rate>=data.settings.threshold;
+ const verdict=ok?'COURSE AU-DESSUS DU SEUIL':'SOUS TON SEUIL';
+ $('analysisResult').innerHTML=`<div class="result ${ok?'':'bad'}"><div class="small">${verdict}</div><strong>${num(rate)} €/km</strong><div class="small" style="margin-top:5px">Seuil : ${num(data.settings.threshold)} €/km · Écart : ${euro(offer-data.settings.threshold*del)}</div></div><div class="grid"><div class="card"><div class="metric">${euro(cost)}</div><div class="metric-label">Carburant estimé (${num(del+pick)} km)</div></div><div class="card"><div class="metric">${euro(after)}</div><div class="metric-label">Après carburant estimé</div></div></div>${mins?`<div class="card">Rendement horaire brut estimé : <b>${euro(perHour)}/h</b></div>`:''}<p class="hint">C'est une aide à la décision, pas une garantie de rentabilité : attente, retour à vide et autres frais peuvent changer le résultat.</p>`;
+}
+function addDelivery(){
+ const earn=+$('earn').value,kmDel=+$('kmDel').value,other=+$('kmOther').value||0,minutes=+$('duration').value||0,date=$('date').value||todayKey();
+ if(!(earn>0&&kmDel>=0&&kmDel+other>0)){$('addMessage').textContent='Vérifie le montant et les kilomètres.';return}
+ data.deliveries.push({id:Date.now(),earn,km:kmDel+other,deliveryKm:kmDel,minutes,date});save();$('addMessage').textContent='Livraison enregistrée ✓';['earn','kmDel','kmOther','duration'].forEach(id=>$(id).value='');render();
+}
+function saveSettings(){
+ const consumption=+$('fuelConsumption').value,price=+$('fuelPrice').value,threshold=+$('threshold').value;
+ if(!(consumption>0&&price>0&&threshold>0)){alert('Vérifie les paramètres.');return}
+ data.settings={consumption,price,threshold};save();alert('Paramètres enregistrés.');render();
+}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='uber-driver-pro-sauvegarde.json';a.click();URL.revokeObjectURL(a.href)}
+function clearData(){if(confirm('Effacer définitivement toutes les livraisons et réglages ?')){localStorage.removeItem(KEY);data={settings:{consumption:11,price:.85,threshold:1.5},deliveries:[]};init();render()}}
+function init(){$('fuelConsumption').value=data.settings.consumption;$('fuelPrice').value=data.settings.price;$('threshold').value=data.settings.threshold;$('date').value=todayKey();$('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});render()}
+init();
+</script></body></html>
