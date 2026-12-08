@@ -32,7 +32,7 @@ h1{font-size:27px;letter-spacing:-.04em;margin:12px 0 5px}.hero{position:relativ
 <div class="two"><button class="btn" onclick="showTab('analyze')">◉ Analyser une offre</button><button class="btn secondary" onclick="showTab('add')">＋ Enregistrer session</button></div>
 <div class="section">Bilan de la journée</div><div class="panel" id="dailyRecap"></div><div class="section">Objectifs de chiffre d’affaires</div><div class="panel" id="revenueGoals"></div><div class="section">Dernières sessions</div><div class="panel" id="recent"></div></section>
 
-<section id="analyze" class="tab"><h1>Analyse d'une course</h1><p class="muted small">Aide à la décision locale : rien n'est intercepté automatiquement depuis Uber Eats.</p>
+<section id="analyze" class="tab"><h1>Analyse d'une course</h1><p class="muted small">Aide à la décision locale : rien n'est intercepté automatiquement depuis Uber Eats.</p><div class="panel"><b>Notifications de verdict</b><p class="hint">Autorise les notifications sur cet iPhone pour recevoir le verdict après l’analyse transmise par le raccourci.</p><button class="btn secondary" onclick="enableOfferNotifications()">ACTIVER LES NOTIFICATIONS</button></div>
 <div class="panel"><div class="section" style="margin-top:0">Coller le texte d'une capture</div><p class="hint">Sur iPhone : Photos → Texte en direct → Copier, puis colle ici. Vérifie toujours les champs extraits.</p><div class="field"><label>Texte de l'offre</label><textarea id="offerText" rows="3" placeholder="Colle le texte de la proposition…"></textarea></div><button class="btn secondary" onclick="extractOffer()">Extraire montant / distance / durée</button><div id="extractMessage" class="hint"></div></div>
 <div class="panel"><div class="section" style="margin-top:0">Détails de l'offre</div><div class="two"><div class="field"><label>Montant proposé (€)</label><input id="offer" type="number" step=".01" placeholder="8,00"></div><div class="field"><label>Restaurant → client (km)</label><input id="deliveryKm" type="number" step=".1" placeholder="5"></div></div>
 <div class="two"><div class="field"><label>Approche jusqu'au resto (km)</label><input id="pickupKm" type="number" step=".1" placeholder="1"></div><div class="field"><label>Retour à vide (km)</label><input id="returnKm" type="number" step=".1" placeholder="0"></div></div>
@@ -187,15 +187,51 @@ function init(){
  save();render();renderTimer();
 }
 init();
-// Import d'une offre transmise par le raccourci iOS via ?offerText=
-(function(){
-  const params = new URLSearchParams(window.location.search);
+
+// Réception d'une offre transmise par le raccourci iPhone (?offerText=...)
+async function notifyOfferResult(verdict, offer, km, ratio, net, hourly){
+  const title = `Uber Driver Pro · ${verdict}`;
+  const body = `${offer.toFixed(2).replace('.',',')} € · ${km.toFixed(1).replace('.',',')} km · ${ratio.toFixed(2).replace('.',',')} €/km` + (hourly===null?'':` · ${hourly.toFixed(2).replace('.',',')} €/h`);
+  try {
+    if ('serviceWorker' in navigator && 'Notification' in window && Notification.permission === 'granted') {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification(title, { body, icon: './icon-192.png', badge: './icon-192.png', tag: 'udp-offer', renotify: true, data: { url: location.href } });
+    }
+  } catch(e) { console.warn('Notification non disponible', e); }
+}
+async function enableOfferNotifications(){
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) { alert('Les notifications ne sont pas prises en charge ici. Ouvre Uber Driver Pro depuis son icône sur l’écran d’accueil de l’iPhone.'); return; }
+  try {
+    await navigator.serviceWorker.register('./sw.js');
+    const permission = await Notification.requestPermission();
+    alert(permission === 'granted' ? 'Notifications autorisées.' : 'Notifications non autorisées.');
+  } catch(e) { alert('Impossible d’activer les notifications dans ce navigateur.'); }
+}
+(async function handleIncomingOffer(){
+  const params = new URLSearchParams(location.search);
   const incoming = params.get('offerText');
-  if (incoming && incoming.trim()) {
-    $('offerText').value = incoming;
-    showTab('analyze');
-    extractOffer();
+  if (!incoming) return;
+  $('offerText').value = incoming;
+  showTab('analyze');
+  extractOffer();
+  const amount = Number($('offer').value);
+  const km = Number($('deliveryKm').value);
+  if (amount > 0 && km > 0) {
+    // Les kilomètres d'approche et de retour restent à 0 tant qu'ils ne sont pas visibles/saisis.
     analyze();
+    const totalKm = km + (Number($('pickupKm').value)||0) + (Number($('returnKm').value)||0);
+    const totalMin = (Number($('minutes').value)||0) + (Number($('pickupMinutes').value)||0) + (Number($('returnMinutes').value)||0);
+    const vehicleCost = vehicle(totalKm);
+    const net = amount - vehicleCost;
+    const ratio = totalKm ? amount/totalKm : 0;
+    const hourly = totalMin > 0 ? net/(totalMin/60) : null;
+    const threshold = data.settings.threshold, goal = data.settings.hourGoal;
+    let verdict = ratio < threshold*0.9 ? 'REFUSE' : (hourly !== null && hourly < goal*0.8 ? 'REFUSE' : (ratio >= threshold && hourly !== null && hourly >= goal ? 'PRENDS' : 'À VOIR'));
+    await notifyOfferResult(verdict, amount, totalKm, ratio, net, hourly);
+  } else {
+    $('extractMessage').textContent += ' Vérifie les informations manquantes avant de demander le verdict.';
   }
+  // Retire le texte de l'URL pour éviter de réanalyser l'offre au rechargement.
+  history.replaceState({}, '', location.pathname + location.hash);
 })();
 </script></body></html>
