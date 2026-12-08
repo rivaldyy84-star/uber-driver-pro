@@ -193,5 +193,25 @@ function init(){
  $('consumption').value=data.settings.consumption;$('fuelPrice').value=data.settings.price;$('wear').value=data.settings.wear;$('threshold').value=data.settings.threshold;$('hourGoal').value=data.settings.hourGoal;$('contributionRate').value=data.settings.contributionRate;$('dailyGoal').value=data.settings.dailyGoal;$('weeklyGoal').value=data.settings.weeklyGoal;$('monthlyGoal').value=data.settings.monthlyGoal;$('taxRate').value=data.settings.taxRate;
  save();render();renderTimer();
 }
+
+// Réception d'une offre envoyée par Raccourcis iOS via ?offerText=...
+(function receiveShortcutOffer(){
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const incoming = params.get('offerText');
+    if (incoming && incoming.trim()) {
+      $('offerText').value = incoming.trim();
+      showTab('analyze');
+      extractOffer();
+      // Lance le verdict avec les informations reconnues ; les champs manquants
+      // restent à vérifier/saisir dans l'écran d'analyse.
+      analyze();
+      history.replaceState({}, '', window.location.pathname);
+    }
+  } catch (e) {
+    console.warn('Impossible de recevoir le texte du raccourci', e);
+  }
+})();
+
 init();
 </script></body></html>
