@@ -53,7 +53,7 @@ h1{font-size:27px;letter-spacing:-.04em;margin:12px 0 5px}.hero{position:relativ
 
 <section id="coach" class="tab"><h1>Assistant local</h1><p class="muted small">Conseils générés par des règles locales à partir de tes propres données. Pas d'IA distante, pas d'envoi de données.</p><div class="hero"><div class="small">Objectif mensuel</div><div class="amount" id="coachTarget">2 000 €</div><div class="small" id="coachProgress">Commence à enregistrer tes sessions.</div><div class="bar"><i id="coachBar" style="width:0%"></i></div></div><div class="section">Diagnostic personnalisé</div><div class="panel" id="coachAdvice"></div><div class="section">Plan pour atteindre ton objectif</div><div class="panel" id="coachPlan"></div><div class="section">Indicateurs de décision</div><div class="panel" id="coachMetrics"></div><div class="section">Challenges personnels</div><div class="panel" id="coachChallenges"></div><div class="section">Comparaison avec le mois précédent</div><div class="panel" id="monthCompare"></div></section>
 
-<section id="costs" class="tab"><h1>Réglages & sauvegarde</h1><div class="panel"><div class="section" style="margin-top:0">Véhicule et objectifs</div><div class="two"><div class="field"><label>Consommation (L/100 km)</label><input id="consumption" type="text" inputmode="decimal" step=".1"></div><div class="field"><label>Prix carburant (€/L)</label><input id="fuelPrice" type="text" inputmode="decimal" step=".001"></div></div><div class="two"><div class="field"><label>Usure / entretien (€/km)</label><input id="wear" type="text" inputmode="decimal" step=".01"></div><div class="field"><label>Objectif bénéfice / heure (€)</label><input id="hourGoal" type="text" inputmode="decimal" step=".5"></div></div><div class="two"><div class="field"><label>Seuil minimum trajet total (€/km)</label><input id="threshold" type="text" inputmode="decimal" step=".05"></div><div class="field"><label>Cotisations estimées (%)</label><input id="contributionRate" type="text" inputmode="decimal" step=".1"></div></div><div class="two"><div class="field"><label>Objectif CA quotidien (€)</label><input id="dailyGoal" type="text" inputmode="decimal" step="1"></div><div class="field"><label>Objectif CA hebdomadaire (€)</label><input id="weeklyGoal" type="text" inputmode="decimal" step="5"></div></div><div class="two"><div class="field"><label>Objectif mensuel (€)</label><input id="monthlyGoal" type="text" inputmode="decimal" step="50"></div><div class="field"><label>Provision fiscale estimée (%)</label><input id="taxRate" type="text" inputmode="decimal" step=".1"></div></div><button class="btn" onclick="saveSettings()">ENREGISTRER LES RÉGLAGES</button><p class="hint">Le taux de cotisations est modifiable. Il s'agit d'une provision indicative appliquée au CA, pas d'un calcul officiel URSSAF.</p></div>
+<section id="costs" class="tab"><h1>Réglages & sauvegarde</h1><div class="panel"><div class="section" style="margin-top:0">Véhicule et objectifs</div><div class="two"><div class="field"><label>Consommation (L/100 km)</label><input id="consumption" type="number" step=".1"></div><div class="field"><label>Prix carburant (€/L)</label><input id="fuelPrice" type="number" step=".001"></div></div><div class="two"><div class="field"><label>Usure / entretien (€/km)</label><input id="wear" type="number" step=".01"></div><div class="field"><label>Objectif bénéfice / heure (€)</label><input id="hourGoal" type="number" step=".5"></div></div><div class="two"><div class="field"><label>Seuil minimum trajet total (€/km)</label><input id="threshold" type="number" step=".05"></div><div class="field"><label>Cotisations estimées (%)</label><input id="contributionRate" type="number" step=".1"></div></div><div class="two"><div class="field"><label>Objectif CA quotidien (€)</label><input id="dailyGoal" type="number" step="1"></div><div class="field"><label>Objectif CA hebdomadaire (€)</label><input id="weeklyGoal" type="number" step="5"></div></div><div class="two"><div class="field"><label>Objectif mensuel (€)</label><input id="monthlyGoal" type="number" step="50"></div><div class="field"><label>Provision fiscale estimée (%)</label><input id="taxRate" type="number" step=".1"></div></div><button class="btn" onclick="saveSettings()">ENREGISTRER LES RÉGLAGES</button><p class="hint">Le taux de cotisations est modifiable. Il s'agit d'une provision indicative appliquée au CA, pas d'un calcul officiel URSSAF.</p></div>
 <div class="panel"><div class="section" style="margin-top:0">Dépenses ponctuelles</div><p class="hint">Les dépenses ponctuelles sont déduites du résultat estimé. Le coût kilométrique d’usure est une provision distincte : évite de saisir une même réparation deux fois.</p><div class="two"><div class="field"><label>Libellé</label><input id="expenseName" placeholder="Lavage, réparation…"></div><div class="field"><label>Montant (€)</label><input id="expenseAmount" type="number" step=".01"></div></div><div class="two"><div class="field"><label>Catégorie</label><select id="expenseCategory"><option>Entretien</option><option>Pneus</option><option>Assurance</option><option>Téléphone</option><option>Stationnement</option><option>Lavage</option><option>Autre</option></select></div><div class="field"><label>Date</label><input id="expenseDate" type="date"></div></div><button class="btn secondary" onclick="addExpense()">AJOUTER UNE DÉPENSE</button><div id="expenseList"></div></div>
 <div class="panel"><div class="section" style="margin-top:0">Sauvegarde et transfert</div><p class="hint">Les données restent dans ce navigateur sur cet appareil. Exporte régulièrement une sauvegarde JSON. Pour transférer vers un autre appareil, exporte ici puis importe le fichier sur l'autre appareil.</p><button class="btn secondary" onclick="exportData()">EXPORTER SAUVEGARDE JSON</button><button class="btn secondary" onclick="exportCSV()">EXPORTER LES SESSIONS EN CSV</button><button class="btn secondary" onclick="exportAllCSV()">EXPORTER TOUTES LES DONNÉES EN CSV</button><div class="field"><label>Importer une sauvegarde JSON</label><input id="importFile" type="file" accept="application/json"></div><button class="btn secondary" onclick="importData()">IMPORTER LA SAUVEGARDE</button><button class="btn danger" onclick="clearData()">EFFACER TOUTES LES DONNÉES</button></div></section>
 <div class="footer">UBER DRIVER PRO V9 · Outil personnel indépendant · Non affilié à Uber · Aucune donnée envoyée à un serveur</div></main>
@@ -153,17 +153,10 @@ function addSession(){
  if(!(s.earn>0&&s.hours>0&&s.km>=0&&s.orders>=0)){ $('addMessage').textContent='Vérifie le CA, les heures, les kilomètres et les commandes.';return}
  data.sessions.push(s);save();$('addMessage').textContent='Session enregistrée ✓';['earn','hours','kmTotal','orders','otherCosts'].forEach(id=>$(id).value='');render();
 }
-function readSetting(id){
- let raw=String($(id).value??'').trim().replace(/\s/g,'').replace(',','.');
- if(raw==='')return 0;
- return Number(raw);
-}
 function saveSettings(){
- let s={consumption:readSetting('consumption'),price:readSetting('fuelPrice'),wear:readSetting('wear'),threshold:readSetting('threshold'),hourGoal:readSetting('hourGoal'),contributionRate:readSetting('contributionRate'),dailyGoal:readSetting('dailyGoal'),weeklyGoal:readSetting('weeklyGoal'),monthlyGoal:readSetting('monthlyGoal'),taxRate:readSetting('taxRate')};
- if(!Object.values(s).every(Number.isFinite)||!(s.consumption>0&&s.price>0&&s.wear>=0&&s.threshold>0&&s.hourGoal>0&&s.contributionRate>=0&&s.contributionRate<=100&&s.dailyGoal>=0&&s.weeklyGoal>=0&&s.monthlyGoal>=0&&s.taxRate>=0&&s.taxRate<=100)){alert('Paramètres invalides : vérifie les valeurs (utilise une virgule ou un point pour les décimales).');return}
- const previous=data.settings;data.settings=s;
- try{save();alert('Réglages enregistrés.');render();}
- catch(e){data.settings=previous;alert('Impossible de sauvegarder dans ce navigateur. Tes autres données n’ont pas été effacées.');}
+ let s={consumption:+$('consumption').value,price:+$('fuelPrice').value,wear:+$('wear').value,threshold:+$('threshold').value,hourGoal:+$('hourGoal').value,contributionRate:+$('contributionRate').value,dailyGoal:+$('dailyGoal').value,weeklyGoal:+$('weeklyGoal').value,monthlyGoal:+$('monthlyGoal').value,taxRate:+$('taxRate').value};
+ if(!(s.consumption>0&&s.price>0&&s.wear>=0&&s.threshold>0&&s.hourGoal>0&&s.contributionRate>=0&&s.contributionRate<=100&&s.dailyGoal>=0&&s.weeklyGoal>=0&&s.monthlyGoal>=0&&s.taxRate>=0&&s.taxRate<=100)){alert('Vérifie les paramètres.');return}
+ data.settings=s;save();alert('Réglages enregistrés.');render();
 }
 function addExpense(){let name=$('expenseName').value.trim(),amount=+$('expenseAmount').value,date=$('expenseDate').value||today(),category=$('expenseCategory').value;if(!name||amount<=0){alert('Ajoute un libellé et un montant positif.');return}data.expenses.push({name,amount,date,category});save();$('expenseName').value='';$('expenseAmount').value='';render()}
 function deleteExpense(i){if(!confirm('Supprimer cette dépense ?'))return;data.expenses.splice(i,1);save();render()}
@@ -193,25 +186,16 @@ function init(){
  $('consumption').value=data.settings.consumption;$('fuelPrice').value=data.settings.price;$('wear').value=data.settings.wear;$('threshold').value=data.settings.threshold;$('hourGoal').value=data.settings.hourGoal;$('contributionRate').value=data.settings.contributionRate;$('dailyGoal').value=data.settings.dailyGoal;$('weeklyGoal').value=data.settings.weeklyGoal;$('monthlyGoal').value=data.settings.monthlyGoal;$('taxRate').value=data.settings.taxRate;
  save();render();renderTimer();
 }
-
-// Réception d'une offre envoyée par Raccourcis iOS via ?offerText=...
-(function receiveShortcutOffer(){
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const incoming = params.get('offerText');
-    if (incoming && incoming.trim()) {
-      $('offerText').value = incoming.trim();
-      showTab('analyze');
-      extractOffer();
-      // Lance le verdict avec les informations reconnues ; les champs manquants
-      // restent à vérifier/saisir dans l'écran d'analyse.
-      analyze();
-      history.replaceState({}, '', window.location.pathname);
-    }
-  } catch (e) {
-    console.warn('Impossible de recevoir le texte du raccourci', e);
+init();
+// Import d'une offre transmise par le raccourci iOS via ?offerText=
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const incoming = params.get('offerText');
+  if (incoming && incoming.trim()) {
+    $('offerText').value = incoming;
+    showTab('analyze');
+    extractOffer();
+    analyze();
   }
 })();
-
-init();
 </script></body></html>
